@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a2332">
+    <meta name="description" content="Biuro Detektywa - gra edukacyjna dla dzieci">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>Biuro Detektywa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f5f1ea;
+            --bg-secondary: #e8e2d6;
+            --bg-card: #fffdf8;
+            --text-primary: #1a2332;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --accent-navy: #1a2332;
+            --accent-gold: #c9a227;
+            --accent-brown: #8b6914;
+            --accent-success: #2d6a4f;
+            --accent-error: #9b2c2c;
+            --shadow-soft: 0 2px 8px rgba(26, 35, 50, 0.08);
+            --shadow-medium: 0 4px 16px rgba(26, 35, 50, 0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'Source Sans 3', -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        /* Screen management */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding: 24px 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 32px 0 24px;
+        }
+
+        .header h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-navy);
+            letter-spacing: -0.02em;
+        }
+
+        .header-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 32px;
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-navy);
+            color: white;
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background: #2a3a52;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--bg-secondary);
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            border-color: var(--accent-gold);
+        }
+
+        .btn-gold {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .btn-gold:hover, .btn-gold:active {
+            background: var(--accent-brown);
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--bg-secondary);
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--accent-navy);
+        }
+
+        /* Case selection */
+        .case-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .case-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .case-card:hover, .case-card:active {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .case-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .case-card.locked:hover {
+            border-color: transparent;
+            transform: none;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .case-card.completed {
+            border-color: var(--accent-success);
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .case-number {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .case-badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-easy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-hard {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .case-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--accent-navy);
+            margin-bottom: 6px;
+        }
+
+        .case-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .case-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-icon {
+            font-size: 1rem;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            margin: 24px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-gold);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Scene viewer */
+        .scene-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .scene-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .scene-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-navy);
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+        }
+
+        .timer.warning {
+            color: var(--accent-error);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .scene-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scene-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+        }
+
+        .scene-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+
+        .scene-item.highlight {
+            animation: itemPop 0.5s ease;
+            box-shadow: 0 0 0 3px var(--accent-gold);
+        }
+
+        @keyframes itemPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .scene-hidden {
+            position: absolute;
+            inset: 0;
+            background: var(--accent-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .scene-instruction {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Questions */
+        .question-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-progress {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-navy);
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            width: 100%;
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 1.05rem;
+            background: var(--bg-card);
+            border: 2px solid var(--bg-secondary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-body);
+        }
+
+        .answer-btn:hover, .answer-btn:active {
+            border-color: var(--accent-gold);
+            background: #fffef5;
+        }
+
+        .answer-btn.correct {
+            border-color: var(--accent-success);
+            background: #d4edda;
+        }
+
+        .answer-btn.incorrect {
+            border-color: var(--accent-error);
+            background: #f8d7da;
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+
+        /* Testimony screen */
+        .testimony-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .testimony-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-soft);
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .witness-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .witness-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .witness-info h3 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .witness-info span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .testimony-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        .testimony-text .highlight-word {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .testimony-text .highlight-word:hover {
+            background: #ffe69c;
+        }
+
+        .testimony-text .highlight-word.selected {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .testimony-instruction {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .clue-counter {
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .clue-counter strong {
+            color: var(--accent-gold);
+        }
+
+        /* Solution screen */
+        .suspects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .suspect-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .suspect-card:hover, .suspect-card:active {
+            border-color: var(--accent-gold);
+        }
+
+        .suspect-card.selected {
+            border-color: var(--accent-navy);
+            background: #f0f4f8;
+        }
+
+        .suspect-avatar {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .suspect-name {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .suspect-role {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Results */
+        .result-container {
+            text-align: center;
+            padding: 32px 0;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .result-title.success {
+            color: var(--accent-success);
+        }
+
+        .result-title.failure {
+            color: var(--accent-error);
+        }
+
+        .result-description {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-navy);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Navigation */
+        .nav-bottom {
+            padding: 20px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--bg-secondary);
+        }
+
+        .nav-bottom .btn {
+            width: 100%;
+        }
+
+        /* Utility */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-auto {
+            margin-top: auto;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gap-12 {
+            gap: 12px;
+        }
+
+        /* Back button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 0;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .back-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Explanation card */
+        .explanation-card {
+            background: #f0f7ff;
+            border-left: 4px solid var(--accent-navy);
+            padding: 16px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin-top: 16px;
+        }
+
+        .explanation-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--accent-navy);
+        }
+
+        .explanation-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Intro screen */
+        .intro-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .intro-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--bg-secondary);
+        }
+
+        .intro-phases {
+            margin-top: 24px;
+        }
+
+        .phase-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--bg-secondary);
+        }
+
+        .phase-item:last-child {
+            border-bottom: none;
+        }
+
+        .phase-number {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-navy);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .phase-content h4 {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .phase-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .question-text {
+                font-size: 1.15rem;
+            }
+
+            .suspects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- Main Menu Screen -->
+        <div class="screen active" id="screen-menu">
+            <div class="header">
+                <div class="header-icon">🔍</div>
+                <h1>Biuro Detektywa</h1>
+                <p class="subtitle">Rozwiąż zagadki kryminalne</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Twój postęp</span>
+                    <span id="progress-text">0 / 5 spraw</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="case-list" id="case-list">
+                <!-- Cases will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Case Intro Screen -->
+        <div class="screen" id="screen-intro">
+            <button class="back-btn" onclick="showScreen('menu')">← Wróć do menu</button>
+            
+            <div class="intro-content">
+                <div class="intro-card">
+                    <div class="text-center mb-24">
+                        <div style="font-size: 3rem; margin-bottom: 12px;">📋</div>
+                        <h2 id="intro-title" class="card-title" style="font-size: 1.4rem;">Nazwa sprawy</h2>
+                        <p id="intro-description" class="subtitle">Opis sprawy</p>
+                    </div>
+
+                    <div class="intro-phases">
+                        <div class="phase-item">
+                            <div class="phase-number">1</div>
+                            <div class="phase-content">
+                                <h4>🔎 Oględziny miejsca</h4>
+                                <p>Zapamiętaj wszystkie przedmioty na miejscu zdarzenia</p>
+                            </div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">2</div>
+                            <div class="phase-content">
+                                <h4>📝 Analiza zeznań</h4>
+                                <p>Znajdź niespójności w zeznaniach świadków</p>
+                            </div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">3</div>
+                            <div class="phase-content">
+                                <h4>🎯 Rozwiązanie</h4>
+                                <p>Wskaż winowajcę na podstawie dowodów</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-bottom">
+                <button class="btn btn-primary" onclick="startPhase1()">Rozpocznij śledztwo</button>
+            </div>
+        </div>
+
+        <!-- Phase 1: Memory - Scene View -->
+        <div class="screen" id="screen-memory-view">
+            <div class="scene-header">
+                <span class="scene-title">🔎 Oględziny miejsca</span>
+                <div class="timer" id="memory-timer">⏱️ <span id="timer-value">15</span>s</div>
+            </div>
+
+            <div class="scene-container">
+                <p class="scene-instruction mb-16">Zapamiętaj wszystkie przedmioty i ich położenie!</p>
+                <div class="scene-image" id="scene-display">
+                    <div class="scene-grid" id="scene-grid">
+                        <!-- Items will be rendered here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <p style="text-align: center; color: var(--text-secondary);">
+                    Uważnie przyjrzyj się wszystkim przedmiotom. <br>
+                    Za chwilę będziesz odpowiadać na pytania!
+                </p>
+            </div>
+        </div>
+
+        <!-- Phase 1: Memory - Questions -->
+        <div class="screen" id="screen-memory-questions">
+            <div class="question-container">
+                <div class="question-progress" id="question-progress">Pytanie 1 z 4</div>
+                <div class="question-text" id="question-text">Ile przedmiotów widziałeś na miejscu zdarzenia?</div>
+                
+                <div class="answers-list" id="answers-list">
+                    <!-- Answers will be rendered here -->
+                </div>
+
+                <div class="explanation-card" id="explanation-card" style="display: none;">
+                    <h4>💡 Wyjaśnienie</h4>
+                    <p id="explanation-text"></p>
+                </div>
+            </div>
+
+            <div class="nav-bottom" id="next-question-nav" style="display: none;">
+                <button class="btn btn-primary" onclick="nextQuestion()">Następne pytanie</button>
+            </div>
+        </div>
+
+        <!-- Phase 2: Testimony Analysis -->
+        <div class="screen" id="screen-testimony">
+            <button class="back-btn" onclick="confirmExit()">← Przerwij śledztwo</button>
+
+            <div class="testimony-container">
+                <div class="testimony-instruction">
+                    📝 Przeczytaj uważnie zeznanie i <strong>kliknij</strong> na słowa lub fragmenty, które wydają Ci się podejrzane lub niespójne.
+                </div>
+
+                <div class="clue-counter">
+                    Znalezione poszlaki: <strong id="clue-count">0</strong> / <span id="clue-total">3</span>
+                </div>
+
+                <div class="testimony-card" id="testimony-card">
+                    <div class="witness-header">
+                        <div class="witness-avatar" id="witness-avatar">👤</div>
+                        <div class="witness-info">
+                            <h3 id="witness-name">Świadek</h3>
+                            <span id="witness-role">Rola</span>
+                        </div>
+                    </div>
+                    <div class="testimony-text" id="testimony-text">
+                        <!-- Testimony with clickable words -->
+                    </div>
+                </div>
+
+                <div class="explanation-card" id="testimony-explanation" style="display: none;">
+                    <h4>🔍 Znaleziona niespójność!</h4>
+                    <p id="testimony-explanation-text"></p>
+                </div>
+            </div>
+
+            <div class="nav-bottom" id="testimony-nav">
+                <button class="btn btn-primary" id="testimony-next-btn" onclick="nextTestimony()" disabled>
+                    Przejdź dalej
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 3: Solution -->
+        <div class="screen" id="screen-solution">
+            <div class="header" style="padding: 16px 0;">
+                <h2 style="font-family: var(--font-display); font-size: 1.5rem;">🎯 Kto jest winowajcą?</h2>
+                <p class="subtitle">Na podstawie zebranych dowodów wskaż sprawcę</p>
+            </div>
+
+            <div class="card mb-24">
+                <h4 style="font-weight: 600; margin-bottom: 12px;">📋 Zebrane dowody:</h4>
+                <ul id="evidence-list" style="list-style: none; font-size: 0.95rem; color: var(--text-secondary);">
+                    <!-- Evidence will be listed here -->
+                </ul>
+            </div>
+
+            <div class="suspects-grid" id="suspects-grid">
+                <!-- Suspects will be rendered here -->
+            </div>
+
+            <div class="nav-bottom">
+                <button class="btn btn-gold" id="solve-btn" onclick="submitSolution()" disabled>
+                    Ogłoś rozwiązanie
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="screen" id="screen-results">
+            <div class="result-container">
+                <div class="result-icon" id="result-icon">🏆</div>
+                <h2 class="result-title" id="result-title">Gratulacje!</h2>
+                <p class="result-description" id="result-description">
+                    Świetna robota, detektywie! Rozwiązałeś sprawę.
+                </p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-memory">0/4</div>
+                        <div class="stat-label">Pytania pamięciowe</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-clues">0/3</div>
+                        <div class="stat-label">Znalezione poszlaki</div>
+                    </div>
+                </div>
+
+                <div class="card" id="solution-explanation" style="text-align: left; margin-top: 24px;">
+                    <h4 style="font-weight: 600; margin-bottom: 12px;">🔍 Rozwiązanie sprawy:</h4>
+                    <p id="solution-text" style="color: var(--text-secondary); font-size: 0.95rem;"></p>
+                </div>
+            </div>
+
+            <div class="nav-bottom">
+                <button class="btn btn-primary" onclick="returnToMenu()">Wróć do biura</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // GAME DATA - Cases
+        // ============================================
+        const CASES = [
+            {
+                id: 1,
+                title: "Zaginiony zeszyt",
+                description: "W klasie 4B zniknął zeszyt z pracą domową. Kto go wziął?",
+                difficulty: "easy",
+                difficultyLabel: "Łatwa",
+                scene: {
+                    timeLimit: 20,
+                    items: ["📚", "✏️", "🎒", "📏", "🍎", "📓", "🖍️", "⌚", "🔑"],
+                    questions: [
+                        {
+                            question: "Czy na miejscu zdarzenia był plecak?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, plecak (🎒) był widoczny w środkowym rzędzie."
+                        },
+                        {
+                            question: "Ile przyborów do pisania widziałeś? (ołówek, kredka)",
+                            answers: ["1", "2", "3", "4"],
+                            correct: 1,
+                            explanation: "Na miejscu były 2 przybory do pisania: ołówek (✏️) i kredka (🖍️)."
+                        },
+                        {
+                            question: "Czy widziałeś zegarek na miejscu zdarzenia?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, zegarek (⌚) znajdował się wśród przedmiotów."
+                        },
+                        {
+                            question: "Co znajdowało się obok książki?",
+                            answers: ["Jabłko", "Ołówek", "Klucze", "Linijka"],
+                            correct: 1,
+                            explanation: "Obok książki (📚) w pierwszym rzędzie był ołówek (✏️)."
+                        }
+                    ]
+                },
+                testimonies: [
+                    {
+                        name: "Kasia",
+                        role: "Uczennica, siedzi obok ofiary",
+                        avatar: "👧",
+                        text: "Widziałam, jak Tomek {przeglądał zeszyt Ani} podczas przerwy. Potem poszedł do {swojej szafki}. Ja byłam na korytarzu {cały czas} i nic więcej nie widziałam.",
+                        clues: {
+                            "przeglądał zeszyt Ani": "Kasia widziała Tomka z zeszytem - to ważny trop!",
+                            "swojej szafki": "Szafka Tomka może kryć zeszyt!",
+                            "cały czas": "Skoro była cały czas na korytarzu, dlaczego nie widziała więcej?"
+                        },
+                        requiredClues: ["przeglądał zeszyt Ani", "swojej szafki"]
+                    },
+                    {
+                        name: "Tomek",
+                        role: "Podejrzany, kolega z klasy",
+                        avatar: "👦",
+                        text: "Ja {nic nie brałem}! Byłem na boisku {całą przerwę}. Możecie {sprawdzić mój plecak}, nie mam żadnego zeszytu Ani. {Kasia kłamie}, bo się na mnie obraziła.",
+                        clues: {
+                            "nic nie brałem": "Stanowczo zaprzecza - czy mówi prawdę?",
+                            "całą przerwę": "Kasia twierdzi, że widziała go przy szafce - kto kłamie?",
+                            "sprawdzić mój plecak": "Oferuje sprawdzenie plecaka, ale co z szafką?",
+                            "Kasia kłamie": "Oskarża Kasię - może to próba odwrócenia uwagi?"
+                        },
+                        requiredClues: ["całą przerwę", "sprawdzić mój plecak"]
+                    }
+                ],
+                suspects: [
+                    { name: "Kasia", role: "Uczennica", avatar: "👧" },
+                    { name: "Tomek", role: "Kolega", avatar: "👦" },
+                    { name: "Pan Woźny", role: "Pracownik", avatar: "👨‍🔧" }
+                ],
+                culprit: 1, // Tomek
+                solution: "To Tomek wziął zeszyt! Kasia widziała go przeglądającego zeszyt i idącego do szafki. Tomek twierdził, że był na boisku całą przerwę, co jest sprzeczne z zeznaniem Kasi. Dodatkowo, oferował sprawdzenie plecaka, ale unikał tematu szafki - tam pewnie schował zeszyt!"
+            },
+            {
+                id: 2,
+                title: "Tajemnica tortu",
+                description: "Ktoś zjadł tort urodzinowy babci! Znajdź łakomczucha.",
+                difficulty: "easy",
+                difficultyLabel: "Łatwa",
+                scene: {
+                    timeLimit: 18,
+                    items: ["🎂", "🍽️", "🥄", "🍫", "🥛", "🧁", "🍰", "🍪", "🎈"],
+                    questions: [
+                        {
+                            question: "Czy tort był jeszcze cały na miejscu zdarzenia?",
+                            answers: ["Tak, widziałem cały tort", "Nie, tort był nadgryziony", "Nie było tortu"],
+                            correct: 0,
+                            explanation: "Tak, tort (🎂) był widoczny na scenie - to znaczy, że oglądamy miejsce PRZED zjedzeniem."
+                        },
+                        {
+                            question: "Co znajdowało się obok tortu?",
+                            answers: ["Szklanka mleka", "Talerz", "Balon", "Ciastko"],
+                            correct: 1,
+                            explanation: "Obok tortu (🎂) był talerz (🍽️)."
+                        },
+                        {
+                            question: "Ile słodkości widziałeś? (tort, czekolada, babeczka, ciasto, ciastko)",
+                            answers: ["3", "4", "5", "6"],
+                            correct: 2,
+                            explanation: "Było 5 słodkości: tort (🎂), czekolada (🍫), babeczka (🧁), kawałek ciasta (🍰) i ciastko (🍪)."
+                        },
+                        {
+                            question: "Czy na miejscu był balon?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, balon (🎈) był w prawym dolnym rogu - to urodziny!"
+                        }
+                    ]
+                },
+                testimonies: [
+                    {
+                        name: "Mama",
+                        role: "Gospodyni",
+                        avatar: "👩",
+                        text: "Wyszłam do sklepu o {14:00}. Tort stał na stole w kuchni. Wróciłam o {14:30} i {połowa tortu zniknęła}. Dzieci były w domu same.",
+                        clues: {
+                            "14:00": "Mama wyszła o 14:00 - sprawdźmy, kto miał alibi.",
+                            "14:30": "Pół godziny wystarczy, żeby zjeść pół tortu!",
+                            "połowa tortu zniknęła": "Ktoś zjadł naprawdę dużo - musiał być bardzo głodny."
+                        },
+                        requiredClues: ["14:00", "połowa tortu zniknęła"]
+                    },
+                    {
+                        name: "Zosia",
+                        role: "Córka, 9 lat",
+                        avatar: "👧",
+                        text: "Ja {grałam w pokoju} na tablecie od 13:30. {Nie wychodziłam} do kuchni. Widziałam tylko, jak Kubuś szedł po {szklankę mleka} około 14:15.",
+                        clues: {
+                            "grałam w pokoju": "Zosia twierdzi, że była w pokoju - czy ktoś to potwierdzi?",
+                            "Nie wychodziłam": "Mówi, że nie wychodziła, ale widziała Kubusia - skąd?",
+                            "szklankę mleka": "Kubuś poszedł po mleko - idealne do tortu!"
+                        },
+                        requiredClues: ["szklankę mleka", "Nie wychodziłam"]
+                    },
+                    {
+                        name: "Kubuś",
+                        role: "Syn, 11 lat",
+                        avatar: "👦",
+                        text: "No dobra, byłem w kuchni po mleko. Ale tort {był już nadgryziony} jak tam wszedłem! {Nie jadłem} nic, przysięgam. Może to {kot wszedł przez okno}?",
+                        clues: {
+                            "był już nadgryziony": "Kubuś twierdzi, że tort był już zjedzony - wygodne!",
+                            "Nie jadłem": "Zaprzecza bardzo stanowczo...",
+                            "kot wszedł przez okno": "Kot zjadłby pół tortu? To mało prawdopodobne!"
+                        },
+                        requiredClues: ["był już nadgryziony", "kot wszedł przez okno"]
+                    }
+                ],
+                suspects: [
+                    { name: "Zosia", role: "Córka", avatar: "👧" },
+                    { name: "Kubuś", role: "Syn", avatar: "👦" },
+                    { name: "Kot Mruczek", role: "Zwierzak", avatar: "🐱" }
+                ],
+                culprit: 1, // Kubuś
+                solution: "To Kubuś zjadł tort! Zosia widziała go idącego po mleko około 14:15 - mleko pasuje do tortu! Kubuś twierdził, że tort był już nadgryziony, ale zrzucał winę na kota, co jest bardzo nieprawdopodobne. Zosia mówiła, że nie wychodziła z pokoju, ale widziała Kubusia - korytarz prowadził obok jej pokoju. Wszystkie poszlaki wskazują na Kubusia!"
+            },
+            {
+                id: 3,
+                title: "Zagadka szkolnej wycieczki",
+                description: "Podczas wycieczki zniknął aparat fotograficzny. Kto go zabrał?",
+                difficulty: "medium",
+                difficultyLabel: "Średnia",
+                scene: {
+                    timeLimit: 15,
+                    items: ["📷", "🎒", "🧢", "🗺️", "🥪", "💧", "🔦", "🧥", "📱"],
+                    questions: [
+                        {
+                            question: "Czy widziałeś aparat fotograficzny?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, aparat (📷) był widoczny w lewym górnym rogu."
+                        },
+                        {
+                            question: "Ile przedmiotów można włożyć do plecaka? (mapa, kanapka, woda, latarka)",
+                            answers: ["2", "3", "4", "5"],
+                            correct: 2,
+                            explanation: "4 przedmioty mogłyby zmieścić się w plecaku: mapa (🗺️), kanapka (🥪), woda (💧) i latarka (🔦)."
+                        },
+                        {
+                            question: "Co znajdowało się w środku sceny?",
+                            answers: ["Plecak", "Kanapka", "Mapa", "Czapka"],
+                            correct: 1,
+                            explanation: "Kanapka (🥪) była w środkowym miejscu sceny."
+                        },
+                        {
+                            question: "Czy na miejscu był telefon komórkowy?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, telefon (📱) był widoczny w prawym dolnym rogu."
+                        }
+                    ]
+                },
+                testimonies: [
+                    {
+                        name: "Pani Nowak",
+                        role: "Nauczycielka, opiekunka wycieczki",
+                        avatar: "👩‍🏫",
+                        text: "Aparat leżał na {ławce przy fontannie}. Poszłam kupić bilety do muzeum o {11:00}. Wróciłam o {11:20} i aparatu już nie było. Przy ławce widziałam {Olka rozmawiającego przez telefon}.",
+                        clues: {
+                            "ławce przy fontannie": "Aparat był na widocznym miejscu - łatwo go było zauważyć.",
+                            "11:00": "Pani wyszła o 11:00 - 20 minut na działanie.",
+                            "11:20": "O 11:20 aparatu już nie było.",
+                            "Olka rozmawiającego przez telefon": "Olek był przy ławce - miał okazję!"
+                        },
+                        requiredClues: ["11:00", "Olka rozmawiającego przez telefon"]
+                    },
+                    {
+                        name: "Olek",
+                        role: "Uczeń, 12 lat",
+                        avatar: "👦",
+                        text: "Tak, stałem przy fontannie, bo {mama do mnie dzwoniła}. Widziałem aparat, ale go {nie ruszałem}. Potem poszedłem do {sklepiku po lody} z Mają. Sprzedawca {mnie pamięta}!",
+                        clues: {
+                            "mama do mnie dzwoniła": "Olek ma alibi - rozmawiał przez telefon.",
+                            "nie ruszałem": "Twierdzi, że nie dotykał aparatu.",
+                            "sklepiku po lody": "Poszedł do sklepiku - może tam schował aparat?",
+                            "mnie pamięta": "Sprzedawca może potwierdzić jego alibi."
+                        },
+                        requiredClues: ["sklepiku po lody", "mnie pamięta"]
+                    },
+                    {
+                        name: "Maja",
+                        role: "Uczennica, 11 lat",
+                        avatar: "👧",
+                        text: "Byłam z Olkiem w sklepiku od {11:05 do 11:15}. Potem on wrócił do fontanny po {swój plecak}. Ja poszłam do toalety. Nie wiem, co było potem. {Nie widziałam aparatu}.",
+                        clues: {
+                            "11:05 do 11:15": "Maja była w sklepiku 10 minut - a co potem?",
+                            "swój plecak": "Olek wrócił po plecak - mógł wtedy wziąć aparat!",
+                            "Nie widziałam aparatu": "Maja twierdzi, że nie widziała aparatu."
+                        },
+                        requiredClues: ["11:05 do 11:15", "swój plecak"]
+                    }
+                ],
+                suspects: [
+                    { name: "Olek", role: "Uczeń", avatar: "👦" },
+                    { name: "Maja", role: "Uczennica", avatar: "👧" },
+                    { name: "Nieznajomy", role: "Przechodzień", avatar: "🕵️" }
+                ],
+                culprit: 0, // Olek
+                solution: "To Olek zabrał aparat! Oto co się wydarzyło: O 11:00 pani poszła po bilety. Olek stał przy fontannie, 'rozmawiając przez telefon'. Od 11:05 do 11:15 był w sklepiku z Mają - ma alibi. Ale potem Maja poszła do toalety, a Olek wrócił po 'swój plecak' do fontanny. Był SAM przy ławce między 11:15 a 11:20 - wtedy wziął aparat i schował go w plecaku! Sprzedawca pamięta tylko wcześniejszą wizytę, nie wie, co Olek robił potem."
+            },
+            {
+                id: 4,
+                title: "Kto namalował graffiti?",
+                description: "Na ścianie szkoły pojawiło się graffiti. Znajdź artystę!",
+                difficulty: "medium",
+                difficultyLabel: "Średnia",
+                scene: {
+                    timeLimit: 15,
+                    items: ["🎨", "🖌️", "👟", "🧤", "📱", "🎧", "🧴", "🗑️", "💡"],
+                    questions: [
+                        {
+                            question: "Czy widziałeś pędzel lub farbę w sprayu?",
+                            answers: ["Tylko pędzel", "Tylko spray", "Oba", "Żadne"],
+                            correct: 2,
+                            explanation: "Na miejscu były zarówno farby/paleta (🎨) jak i pędzel (🖌️)."
+                        },
+                        {
+                            question: "Jakie akcesoria osobiste były na miejscu?",
+                            answers: ["Telefon i rękawiczki", "Słuchawki i buty", "Telefon i słuchawki", "Wszystkie wymienione"],
+                            correct: 2,
+                            explanation: "Na scenie były telefon (📱) i słuchawki (🎧) - ale nie tylko..."
+                        },
+                        {
+                            question: "Czy ktoś zostawił rękawiczki?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, rękawiczki (🧤) były widoczne - sprawca mógł je zgubić!"
+                        },
+                        {
+                            question: "Co było w prawym dolnym rogu?",
+                            answers: ["Kosz na śmieci", "Żarówka", "Buty", "Spray"],
+                            correct: 1,
+                            explanation: "W prawym dolnym rogu była żarówka (💡) - może sprawca działał w nocy?"
+                        }
+                    ]
+                },
+                testimonies: [
+                    {
+                        name: "Stróż",
+                        role: "Pracownik szkoły",
+                        avatar: "👨‍🔧",
+                        text: "Zamykałem szkołę o {21:00}. Ściana była czysta. Rano o {6:00} zobaczyłem graffiti. Znalazłem przy ścianie {niebieskie rękawiczki} i {puste puszki po sprayu}.",
+                        clues: {
+                            "21:00": "Graffiti powstało w nocy, po 21:00.",
+                            "6:00": "Rano było już gotowe.",
+                            "niebieskie rękawiczki": "Niebieskie rękawiczki - kluczowy dowód!",
+                            "puste puszki po sprayu": "Sprawca użył sprayu - to profesjonalne graffiti."
+                        },
+                        requiredClues: ["niebieskie rękawiczki", "21:00"]
+                    },
+                    {
+                        name: "Franek",
+                        role: "Uczeń, pasjonat sztuki",
+                        avatar: "👦",
+                        text: "Ja {nie wychodzę z domu po 20:00}! Mama może potwierdzić. Owszem, mam farby w sprayu, ale używam ich tylko na {płótnie w domu}. {Moje rękawiczki są czarne}, nie niebieskie!",
+                        clues: {
+                            "nie wychodzę z domu po 20:00": "Franek ma alibi - mama potwierdzi.",
+                            "płótnie w domu": "Maluje legalnie w domu.",
+                            "Moje rękawiczki są czarne": "Ma czarne rękawiczki, nie niebieskie - to go wyklucza!"
+                        },
+                        requiredClues: ["nie wychodzę z domu po 20:00", "Moje rękawiczki są czarne"]
+                    },
+                    {
+                        name: "Wiktor",
+                        role: "Uczeń, kolega Franka",
+                        avatar: "👨",
+                        text: "Wracałem z treningu o {22:00} i widziałem {kogoś przy ścianie szkoły}. Było ciemno, ale ta osoba miała {niebieską bluzę z kapturem}. Myślałem, że to ktoś ze szkoły coś szuka.",
+                        clues: {
+                            "22:00": "O 22:00 ktoś był przy ścianie - to czas powstania graffiti!",
+                            "kogoś przy ścianie szkoły": "Wiktor widział sprawcę!",
+                            "niebieską bluzę z kapturem": "Niebieski kolor się powtarza - bluza i rękawiczki!"
+                        },
+                        requiredClues: ["22:00", "niebieską bluzę z kapturem"]
+                    },
+                    {
+                        name: "Sandra",
+                        role: "Uczennica, sąsiadka szkoły",
+                        avatar: "👩",
+                        text: "Mój brat Adam często {chodzi koło szkoły wieczorami}. Ma {niebieską bluzę} i uwielbia graffiti. Wczoraj wrócił do domu o {23:00 z farbą na rękach}. Ale {nie chcę mu robić problemów}...",
+                        clues: {
+                            "chodzi koło szkoły wieczorami": "Adam często jest przy szkole wieczorem.",
+                            "niebieską bluzę": "Adam ma niebieską bluzę - pasuje do opisu Wiktora!",
+                            "23:00 z farbą na rękach": "Wrócił późno z farbą na rękach - mocny dowód!",
+                            "nie chcę mu robić problemów": "Sandra chroni brata, ale mówi prawdę."
+                        },
+                        requiredClues: ["niebieską bluzę", "23:00 z farbą na rękach"]
+                    }
+                ],
+                suspects: [
+                    { name: "Franek", role: "Pasjonat sztuki", avatar: "👦" },
+                    { name: "Adam", role: "Brat Sandry", avatar: "👨‍🎤" },
+                    { name: "Nieznajomy", role: "Wandal", avatar: "🕵️" }
+                ],
+                culprit: 1, // Adam
+                solution: "To Adam, brat Sandry, namalował graffiti! Dowody: 1) Wiktor widział o 22:00 kogoś w niebieskiej bluzie przy szkole. 2) Sandra przyznała, że Adam ma niebieską bluzę i często chodzi koło szkoły wieczorami. 3) Adam wrócił o 23:00 z farbą na rękach! 4) Znalezione niebieskie rękawiczki pasują do niebieskiej bluzy. Franek miał alibi (nie wychodzi po 20:00) i czarne rękawiczki, więc jest niewinny."
+            },
+            {
+                id: 5,
+                title: "Sprawa zaginionego chomika",
+                description: "Klasowy chomik Puszek zniknął z klatki. Odnajdź go!",
+                difficulty: "hard",
+                difficultyLabel: "Trudna",
+                scene: {
+                    timeLimit: 12,
+                    items: ["🐹", "🏠", "🥕", "🌻", "📰", "💧", "🎡", "🧹", "🚪"],
+                    questions: [
+                        {
+                            question: "Czy chomik był widoczny na scenie?",
+                            answers: ["Tak", "Nie"],
+                            correct: 0,
+                            explanation: "Tak, chomik (🐹) był w lewym górnym rogu - to scena PRZED zniknięciem."
+                        },
+                        {
+                            question: "Co znajdowało się obok domku chomika?",
+                            answers: ["Marchewka", "Kółko do biegania", "Miska z wodą", "Gazeta"],
+                            correct: 0,
+                            explanation: "Obok domku (🏠) była marchewka (🥕)."
+                        },
+                        {
+                            question: "Czy klatka miała otwarte drzwi?",
+                            answers: ["Tak, były otwarte", "Nie, były zamknięte", "Nie było drzwi"],
+                            correct: 0,
+                            explanation: "Tak! Drzwi (🚪) były na scenie, co sugeruje, że klatka była otwarta."
+                        },
+                        {
+                            question: "Ile elementów wyposażenia klatki widziałeś? (domek, kółko, miska, gazeta)",
+                            answers: ["2", "3", "4", "5"],
+                            correct: 2,
+                            explanation: "Były 4 elementy: domek (🏠), kółko (🎡), miska z wodą (💧) i gazeta (📰)."
+                        }
+                    ]
+                },
+                testimonies: [
+                    {
+                        name: "Nauczycielka",
+                        role: "Opiekunka klasy",
+                        avatar: "👩‍🏫",
+                        text: "Rano klatka była {zamknięta}. Podczas lekcji {Ania prosiła, żeby nakarmić chomika}. Zgodziłam się. Po przerwie klatka była {otwarta} i Puszek zniknął. Nikt nie przyznaje się do otwarcia klatki.",
+                        clues: {
+                            "zamknięta": "Rano klatka była zamknięta - ktoś ją otworzył.",
+                            "Ania prosiła, żeby nakarmić chomika": "Ania miała dostęp do klatki!",
+                            "otwarta": "Po przerwie była otwarta - ktoś zapomniał zamknąć?"
+                        },
+                        requiredClues: ["Ania prosiła, żeby nakarmić chomika", "otwarta"]
+                    },
+                    {
+                        name: "Ania",
+                        role: "Uczennica, opiekunka chomika",
+                        avatar: "👧",
+                        text: "Dałam Puszkowi {marchewkę i zamknęłam klatkę}! Na pewno! Potem poszłam na przerwę. Może {Bartek otworzył}, bo zawsze chciał się pobawić chomikiem, a ja mu {nie pozwalałam}.",
+                        clues: {
+                            "marchewkę i zamknęłam klatkę": "Ania twierdzi, że zamknęła klatkę - ale czy na pewno?",
+                            "Bartek otworzył": "Oskarża Bartka - może odwraca uwagę?",
+                            "nie pozwalałam": "Czy Bartek miał motyw, żeby wziąć chomika?"
+                        },
+                        requiredClues: ["marchewkę i zamknęłam klatkę", "Bartek otworzył"]
+                    },
+                    {
+                        name: "Bartek",
+                        role: "Uczeń, miłośnik zwierząt",
+                        avatar: "👦",
+                        text: "To nieprawda! Ja tylko {patrzyłem na chomika przez szybę}. {Nie otwierałem klatki}! Widziałem, jak Ania dawała mu jeść i {wychodziła w pośpiechu}, bo dzwonił dzwonek.",
+                        clues: {
+                            "patrzyłem na chomika przez szybę": "Bartek obserwował chomika - niewinny świadek?",
+                            "Nie otwierałem klatki": "Stanowczo zaprzecza.",
+                            "wychodziła w pośpiechu": "Ania wyszła w pośpiechu - czy zamknęła klatkę?"
+                        },
+                        requiredClues: ["wychodziła w pośpiechu", "Nie otwierałem klatki"]
+                    },
+                    {
+                        name: "Pani sprzątaczka",
+                        role: "Pracownica szkoły",
+                        avatar: "👩‍🦳",
+                        text: "Sprzątałam klasę {po 4 lekcji}. Klatka była {otwarta}, ale chomika {nie widziałam}. Pod ławką przy oknie znalazłam {ślady słonecznika} prowadzące do {otwartego okna}.",
+                        clues: {
+                            "po 4 lekcji": "Sprzątała po 4 lekcji - to już po zniknięciu.",
+                            "otwarta": "Potwierdza, że klatka była otwarta.",
+                            "nie widziałam": "Chomika już nie było.",
+                            "ślady słonecznika": "Ślady słonecznika - chomik szedł sam!",
+                            "otwartego okna": "Okno było otwarte - chomik mógł uciec!"
+                        },
+                        requiredClues: ["ślady słonecznika", "otwartego okna"]
+                    }
+                ],
+                suspects: [
+                    { name: "Ania", role: "Opiekunka chomika", avatar: "👧" },
+                    { name: "Bartek", role: "Miłośnik zwierząt", avatar: "👦" },
+                    { name: "Chomik sam uciekł", role: "Przez otwarte okno", avatar: "🐹" }
+                ],
+                culprit: 2, // Chomik sam uciekł
+                solution: "Nikt nie jest winny kradzieży - Puszek sam uciekł! Co się wydarzyło: Ania karmiła chomika, ale wyszła w pośpiechu (Bartek to potwierdził) i prawdopodobnie nie zamknęła dokładnie klatki. Chomik wydostał się sam i zostawił ślady słonecznika prowadzące do otwartego okna. Pani sprzątaczka znalazła te ślady. Bartek jest niewinny - tylko patrzył przez szybę. Ania przypadkowo zostawiła otwartą klatkę, ale nie zrobiła tego celowo. Puszek pewnie jest gdzieś w szkolnym ogrodzie!"
+            }
+        ];
+
+        // ============================================
+        // GAME STATE
+        // ============================================
+        let gameState = {
+            currentCaseId: null,
+            completedCases: [],
+            phase: null, // 'memory-view', 'memory-questions', 'testimony', 'solution'
+            memoryTimer: null,
+            memoryTimeLeft: 0,
+            currentQuestionIndex: 0,
+            memoryScore: 0,
+            currentTestimonyIndex: 0,
+            foundClues: [],
+            allFoundClues: [],
+            selectedSuspect: null
+        };
+
+        // ============================================
+        // STORAGE
+        // ============================================
+        function saveProgress() {
+            localStorage.setItem('biuroDetektywa', JSON.stringify({
+                completedCases: gameState.completedCases
+            }));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('biuroDetektywa');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState.completedCases = data.completedCases || [];
+            }
+        }
+
+        // ============================================
+        // SCREEN MANAGEMENT
+        // ============================================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+        }
+
+        // ============================================
+        // MENU & CASE SELECTION
+        // ============================================
+        function renderCaseList() {
+            const caseList = document.getElementById('case-list');
+            caseList.innerHTML = '';
+
+            CASES.forEach((caseData, index) => {
+                const isCompleted = gameState.completedCases.includes(caseData.id);
+                const isLocked = index > 0 && !gameState.completedCases.includes(CASES[index - 1].id);
+
+                const card = document.createElement('div');
+                card.className = `case-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}`;
+                
+                if (!isLocked) {
+                    card.onclick = () => selectCase(caseData.id);
+                }
+
+                card.innerHTML = `
+                    <div class="case-header">
+                        <span class="case-number">Sprawa #${caseData.id}</span>
+                        <span class="case-badge badge-${caseData.difficulty}">${caseData.difficultyLabel}</span>
+                    </div>
+                    <div class="case-title">${caseData.title}</div>
+                    <div class="case-description">${caseData.description}</div>
+                    <div class="case-status">
+                        <span class="status-icon">${isCompleted ? '✅' : isLocked ? '🔒' : '📂'}</span>
+                        <span>${isCompleted ? 'Rozwiązana' : isLocked ? 'Rozwiąż poprzednią sprawę' : 'Otwarta'}</span>
+                    </div>
+                `;
+
+                caseList.appendChild(card);
+            });
+
+            // Update progress
+            const completed = gameState.completedCases.length;
+            const total = CASES.length;
+            document.getElementById('progress-text').textContent = `${completed} / ${total} spraw`;
+            document.getElementById('progress-fill').style.width = `${(completed / total) * 100}%`;
+        }
+
+        function selectCase(caseId) {
+            gameState.currentCaseId = caseId;
+            const caseData = CASES.find(c => c.id === caseId);
+            
+            document.getElementById('intro-title').textContent = caseData.title;
+            document.getElementById('intro-description').textContent = caseData.description;
+            
+            showScreen('intro');
+        }
+
+        // ============================================
+        // PHASE 1: MEMORY GAME
+        // ============================================
+        function startPhase1() {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            gameState.phase = 'memory-view';
+            gameState.currentQuestionIndex = 0;
+            gameState.memoryScore = 0;
+            gameState.foundClues = [];
+            gameState.allFoundClues = [];
+            gameState.currentTestimonyIndex = 0;
+            gameState.selectedSuspect = null;
+
+            // Render scene
+            const grid = document.getElementById('scene-grid');
+            grid.innerHTML = '';
+            caseData.scene.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'scene-item';
+                div.textContent = item;
+                grid.appendChild(div);
+            });
+
+            // Start timer
+            gameState.memoryTimeLeft = caseData.scene.timeLimit;
+            updateTimerDisplay();
+            
+            showScreen('memory-view');
+
+            gameState.memoryTimer = setInterval(() => {
+                gameState.memoryTimeLeft--;
+                updateTimerDisplay();
+                
+                if (gameState.memoryTimeLeft <= 0) {
+                    clearInterval(gameState.memoryTimer);
+                    startMemoryQuestions();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timer-value');
+            const timerContainer = document.getElementById('memory-timer');
+            timerEl.textContent = gameState.memoryTimeLeft;
+            
+            if (gameState.memoryTimeLeft <= 5) {
+                timerContainer.classList.add('warning');
+            } else {
+                timerContainer.classList.remove('warning');
+            }
+        }
+
+        function startMemoryQuestions() {
+            gameState.phase = 'memory-questions';
+            showCurrentQuestion();
+            showScreen('memory-questions');
+        }
+
+        function showCurrentQuestion() {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            const questions = caseData.scene.questions;
+            const q = questions[gameState.currentQuestionIndex];
+
+            document.getElementById('question-progress').textContent = 
+                `Pytanie ${gameState.currentQuestionIndex + 1} z ${questions.length}`;
+            document.getElementById('question-text').textContent = q.question;
+            
+            const answersList = document.getElementById('answers-list');
+            answersList.innerHTML = '';
+            
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => selectAnswer(index);
+                answersList.appendChild(btn);
+            });
+
+            document.getElementById('explanation-card').style.display = 'none';
+            document.getElementById('next-question-nav').style.display = 'none';
+        }
+
+        function selectAnswer(index) {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            const q = caseData.scene.questions[gameState.currentQuestionIndex];
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else if (i === index && i !== q.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (index === q.correct) {
+                gameState.memoryScore++;
+            }
+
+            document.getElementById('explanation-text').textContent = q.explanation;
+            document.getElementById('explanation-card').style.display = 'block';
+            document.getElementById('next-question-nav').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex >= caseData.scene.questions.length) {
+                startPhase2();
+            } else {
+                showCurrentQuestion();
+            }
+        }
+
+        // ============================================
+        // PHASE 2: TESTIMONY ANALYSIS
+        // ============================================
+        function startPhase2() {
+            gameState.phase = 'testimony';
+            gameState.currentTestimonyIndex = 0;
+            gameState.foundClues = [];
+            showCurrentTestimony();
+            showScreen('testimony');
+        }
+
+        function showCurrentTestimony() {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            const testimony = caseData.testimonies[gameState.currentTestimonyIndex];
+            
+            document.getElementById('witness-avatar').textContent = testimony.avatar;
+            document.getElementById('witness-name').textContent = testimony.name;
+            document.getElementById('witness-role').textContent = testimony.role;
+            
+            // Parse testimony text with clickable clues
+            let html = testimony.text;
+            Object.keys(testimony.clues).forEach(clue => {
+                const escaped = clue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                html = html.replace(
+                    `{${clue}}`, 
+                    `<span class="highlight-word" data-clue="${clue}">${clue}</span>`
+                );
+            });
+            
+            document.getElementById('testimony-text').innerHTML = html;
+            
+            // Add click handlers
+            document.querySelectorAll('.highlight-word').forEach(el => {
+                el.onclick = () => selectClue(el.dataset.clue, testimony);
+            });
+            
+            // Update clue counter
+            document.getElementById('clue-count').textContent = gameState.foundClues.length;
+            document.getElementById('clue-total').textContent = testimony.requiredClues.length;
+            
+            // Reset button and explanation
+            document.getElementById('testimony-next-btn').disabled = true;
+            document.getElementById('testimony-explanation').style.display = 'none';
+            
+            gameState.foundClues = [];
+        }
+
+        function selectClue(clue, testimony) {
+            const el = document.querySelector(`[data-clue="${clue}"]`);
+            
+            if (el.classList.contains('selected')) return;
+            
+            el.classList.add('selected');
+            
+            if (!gameState.foundClues.includes(clue)) {
+                gameState.foundClues.push(clue);
+                gameState.allFoundClues.push({ witness: testimony.name, clue: clue });
+                document.getElementById('clue-count').textContent = gameState.foundClues.length;
+                
+                // Show explanation
+                document.getElementById('testimony-explanation-text').textContent = testimony.clues[clue];
+                document.getElementById('testimony-explanation').style.display = 'block';
+                
+                // Check if required clues found
+                const requiredFound = testimony.requiredClues.filter(c => gameState.foundClues.includes(c)).length;
+                if (requiredFound >= testimony.requiredClues.length) {
+                    document.getElementById('testimony-next-btn').disabled = false;
+                }
+            }
+        }
+
+        function nextTestimony() {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            gameState.currentTestimonyIndex++;
+            
+            if (gameState.currentTestimonyIndex >= caseData.testimonies.length) {
+                startPhase3();
+            } else {
+                showCurrentTestimony();
+            }
+        }
+
+        // ============================================
+        // PHASE 3: SOLUTION
+        // ============================================
+        function startPhase3() {
+            gameState.phase = 'solution';
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            
+            // Show evidence
+            const evidenceList = document.getElementById('evidence-list');
+            evidenceList.innerHTML = '';
+            gameState.allFoundClues.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `• <strong>${item.witness}</strong>: "${item.clue}"`;
+                li.style.marginBottom = '8px';
+                evidenceList.appendChild(li);
+            });
+            
+            // Show suspects
+            const suspectsGrid = document.getElementById('suspects-grid');
+            suspectsGrid.innerHTML = '';
+            caseData.suspects.forEach((suspect, index) => {
+                const card = document.createElement('div');
+                card.className = 'suspect-card';
+                card.onclick = () => selectSuspect(index);
+                card.innerHTML = `
+                    <div class="suspect-avatar">${suspect.avatar}</div>
+                    <div class="suspect-name">${suspect.name}</div>
+                    <div class="suspect-role">${suspect.role}</div>
+                `;
+                suspectsGrid.appendChild(card);
+            });
+            
+            document.getElementById('solve-btn').disabled = true;
+            showScreen('solution');
+        }
+
+        function selectSuspect(index) {
+            gameState.selectedSuspect = index;
+            
+            document.querySelectorAll('.suspect-card').forEach((card, i) => {
+                card.classList.toggle('selected', i === index);
+            });
+            
+            document.getElementById('solve-btn').disabled = false;
+        }
+
+        function submitSolution() {
+            const caseData = CASES.find(c => c.id === gameState.currentCaseId);
+            const isCorrect = gameState.selectedSuspect === caseData.culprit;
+            
+            if (isCorrect && !gameState.completedCases.includes(caseData.id)) {
+                gameState.completedCases.push(caseData.id);
+                saveProgress();
+            }
+            
+            showResults(isCorrect, caseData);
+        }
+
+        function showResults(isCorrect, caseData) {
+            document.getElementById('result-icon').textContent = isCorrect ? '🏆' : '🔍';
+            document.getElementById('result-title').textContent = isCorrect ? 'Gratulacje, detektywie!' : 'Nie tym razem...';
+            document.getElementById('result-title').className = `result-title ${isCorrect ? 'success' : 'failure'}`;
+            document.getElementById('result-description').textContent = isCorrect 
+                ? 'Świetna robota! Rozwiązałeś sprawę i znalazłeś sprawcę!'
+                : 'Twoje wnioski okazały się błędne. Przeczytaj rozwiązanie i spróbuj ponownie.';
+            
+            document.getElementById('stat-memory').textContent = 
+                `${gameState.memoryScore}/${caseData.scene.questions.length}`;
+            document.getElementById('stat-clues').textContent = 
+                `${gameState.allFoundClues.length}/${caseData.testimonies.reduce((a, t) => a + t.requiredClues.length, 0)}`;
+            
+            document.getElementById('solution-text').textContent = caseData.solution;
+            
+            showScreen('results');
+        }
+
+        function returnToMenu() {
+            renderCaseList();
+            showScreen('menu');
+        }
+
+        function confirmExit() {
+            if (confirm('Czy na pewno chcesz przerwać śledztwo? Postęp nie zostanie zapisany.')) {
+                if (gameState.memoryTimer) {
+                    clearInterval(gameState.memoryTimer);
+                }
+                returnToMenu();
+            }
+        }
+
+        // ============================================
+        // SERVICE WORKER REGISTRATION (only on HTTPS or localhost)
+        // ============================================
+        if ('serviceWorker' in navigator) {
+            const isSecureContext = window.isSecureContext;
+            const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            
+            if (isSecureContext || isLocalhost) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js')
+                        .then(reg => console.log('Service Worker registered - offline mode available'))
+                        .catch(err => console.log('Service Worker registration failed:', err));
+                });
+            } else {
+                console.log('LAN mode: Service Worker disabled (requires HTTPS). Game works normally, progress is saved locally.');
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderCaseList();
+        });
+    </script>
+</body>
+</html>

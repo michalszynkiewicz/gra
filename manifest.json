@@ -1,0 +1,26 @@
+{
+    "name": "Biuro Detektywa",
+    "short_name": "Detektyw",
+    "description": "Gra edukacyjna dla dzieci - rozwiąż zagadki kryminalne",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "background_color": "#f5f1ea",
+    "theme_color": "#1a2332",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": ["games", "education", "kids"],
+    "lang": "pl"
+}
